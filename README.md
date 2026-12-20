@@ -27,6 +27,16 @@ A bilingual (Chinese + English) Android baby-care tracker built with Kotlin and 
 - One-tap bath record with timestamp / 一键记录洗澡时间
 - Optional notes / 可添加备注
 
+### Daily dashboard and calendar / 每日统计与月历
+- The home dashboard shows today's feeding count, bottle-fed milk total, diaper-entry count, and bath count. / 主页显示当天喂养次数、瓶喂总奶量、尿布记录次数和洗澡次数。
+- Counts update immediately whenever a feeding, diaper, or bath record is saved. / 每次保存吃、拉、洗澡记录后，统计立即更新。
+- The calendar allows browsing each month and selecting a date to see that day's totals and record details. / 月历可切换月份、选择日期，查看当天统计和具体记录。
+- Every day is calculated from 00:00 to 23:59 using the phone's local time zone. The dashboard rolls over at local midnight; previous records remain in the calendar. / 每天按手机本地时区从 00:00 到 23:59 统计；午夜后主页自动切换到新一天，历史数据保留在月历。
+- Milk volume sums only expressed breast milk and formula records entered in mL. Direct breastfeeding is included in feeding count but not converted to an estimated volume. / 奶量只累计以 mL 记录的瓶喂母乳和配方奶；亲喂母乳计入喂养次数，不估算奶量。
+
+### Age stages / 月龄阶段
+- The age label and feeding guidance are split into Week 1, Week 2, Week 3, Week 4, 1–2 months, 2–3 months, 3–4 months, 4–5 months, 5–6 months and later stages. / 日龄显示和喂养提示细分为第 1、2、3、4 周，以及 1–2、2–3、3–4、4–5、5–6 个月等阶段。
+
 ## Data storage / 数据保存
 
 Baby profile and care records are saved locally on the Android device using app-private preferences.
