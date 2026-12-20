@@ -299,7 +299,7 @@ function dateKeyFor(date, timeZone = state.timeZone) {
     timeZone, year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(date);
   const part = Object.fromEntries(parts.map(item => [item.type, item.value]));
-  return \`\${part.year}-\${part.month}-\${part.day}\`;
+  return `${part.year}-${part.month}-${part.day}`;
 }
 
 function parseDateKey(key) {
@@ -316,10 +316,10 @@ function dateDiffInDays(start, end) {
 function ageLabel(dateKey = state.selectedDate) {
   const days = Math.max(0, dateDiffInDays(state.baby.birthDate, dateKey) + 1);
   if (days <= 1) return t("justBorn");
-  if (days < 7) return \`\${t("age")}: \${days} \${t("days")}\`;
-  if (days < 28) return \`\${t("age")}: \${Math.floor(days / 7)} \${t("ageWeek")} · \${days} \${t("days")}\`;
+  if (days < 7) return `${t("age")}: ${days} ${t("days")}`;
+  if (days < 28) return `${t("age")}: ${Math.floor(days / 7)} ${t("ageWeek")} · ${days} ${t("days")}`;
   const months = Math.max(1, Math.floor(days / 30.4375));
-  return \`\${t("age")}: \${months} \${t("ageMonth")} · \${days} \${t("days")}\`;
+  return `${t("age")}: ${months} ${t("ageMonth")} · ${days} ${t("days")}`;
 }
 
 function formatDate(key, options = {}) {
@@ -380,8 +380,8 @@ function entryTypeLabel(entry) {
 function entryAmountLabel(entry) {
   if (!entry.amount) return "";
   return entry.unit === "min"
-    ? \`\${entry.amount} \${t("minutes")}\`
-    : \`\${entry.amount} \${t("ml")}\`;
+    ? `${entry.amount} ${t("minutes")}`
+    : `${entry.amount} ${t("ml")}`;
 }
 
 function render() {
@@ -391,73 +391,73 @@ function render() {
   const displayName = state.baby.name?.trim() || (language === "zh" ? "宝宝" : "Baby");
   const dayEntries = entriesForDate(selected);
 
-  $("#app").innerHTML = \`
+  $("#app").innerHTML = `
     <section class="welcome-row">
       <div>
-        <p class="eyebrow">\${t("greeting")}</p>
-        <h1>\${escapeHtml(displayName)} <span class="soft-heart">♡</span></h1>
-        <p class="subline">\${escapeHtml(ageLabel(selected))}</p>
+        <p class="eyebrow">${t("greeting")}</p>
+        <h1>${escapeHtml(displayName)} <span class="soft-heart">♡</span></h1>
+        <p class="subline">${escapeHtml(ageLabel(selected))}</p>
       </div>
-      <button id="profile-open" class="avatar-button" type="button" title="\${t("profile")}">♡</button>
+      <button id="profile-open" class="avatar-button" type="button" title="${t("profile")}">♡</button>
     </section>
 
     <section class="summary-card">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">\${t("summary")}</p>
-          <h2>\${isToday ? t("today") : formatDate(selected)}</h2>
+          <p class="eyebrow">${t("summary")}</p>
+          <h2>${isToday ? t("today") : formatDate(selected)}</h2>
         </div>
-        <button id="calendar-toggle" class="text-button" type="button">▦ \${t("calendar")}</button>
+        <button id="calendar-toggle" class="text-button" type="button">▦ ${t("calendar")}</button>
       </div>
       <div class="metrics-grid">
-        <div class="metric"><span class="metric-icon">🍼</span><strong>\${stats.feeds}</strong><small>\${t("feedsCount")}</small></div>
-        <div class="metric"><span class="metric-icon">🥛</span><strong>\${stats.milk} <i>mL</i></strong><small>\${t("milkTotal")}</small></div>
-        <div class="metric"><span class="metric-icon">🧷</span><strong>\${stats.diapers}</strong><small>\${t("diaperCount")}</small></div>
-        <div class="metric"><span class="metric-icon">🛁</span><strong>\${stats.baths}</strong><small>\${t("bathCount")}</small></div>
+        <div class="metric"><span class="metric-icon">🍼</span><strong>${stats.feeds}</strong><small>${t("feedsCount")}</small></div>
+        <div class="metric"><span class="metric-icon">🥛</span><strong>${stats.milk} <i>mL</i></strong><small>${t("milkTotal")}</small></div>
+        <div class="metric"><span class="metric-icon">🧷</span><strong>${stats.diapers}</strong><small>${t("diaperCount")}</small></div>
+        <div class="metric"><span class="metric-icon">🛁</span><strong>${stats.baths}</strong><small>${t("bathCount")}</small></div>
       </div>
       <div class="summary-details">
-        <span>\${t("expressedTotal")} <b>\${stats.expressed} mL</b></span>
-        <span>\${t("formulaTotal")} <b>\${stats.formula} mL</b></span>
-        <span>\${t("peeCount")} <b>\${stats.pee}</b></span>
-        <span>\${t("poopCount")} <b>\${stats.poop}</b></span>
-        <span>\${t("changeCount")} <b>\${stats.changes}</b></span>
+        <span>${t("expressedTotal")} <b>${stats.expressed} mL</b></span>
+        <span>${t("formulaTotal")} <b>${stats.formula} mL</b></span>
+        <span>${t("peeCount")} <b>${stats.pee}</b></span>
+        <span>${t("poopCount")} <b>${stats.poop}</b></span>
+        <span>${t("changeCount")} <b>${stats.changes}</b></span>
       </div>
     </section>
 
-    \${calendarOpen ? renderCalendar() : ""}
+    ${calendarOpen ? renderCalendar() : ""}
 
     <section class="record-section">
       <div class="section-heading records-heading">
         <div>
-          <p class="eyebrow">\${t("logToday")}</p>
-          <h2>\${formatDate(selected, { weekday: "short" })}</h2>
+          <p class="eyebrow">${t("logToday")}</p>
+          <h2>${formatDate(selected, { weekday: "short" })}</h2>
         </div>
         <label class="date-field">
-          <span>\${t("date")}</span>
-          <input id="selected-date" type="date" value="\${selected}">
+          <span>${t("date")}</span>
+          <input id="selected-date" type="date" value="${selected}">
         </label>
       </div>
 
       <div class="tab-switch" role="tablist" aria-label="Record category">
-        <button class="\${currentTab === "feeding" ? "active" : ""}" data-tab="feeding" type="button">🍼 \${t("feeding")}</button>
-        <button class="\${currentTab === "diaper" ? "active" : ""}" data-tab="diaper" type="button">🧷 \${t("diaper")}</button>
-        <button class="\${currentTab === "bath" ? "active" : ""}" data-tab="bath" type="button">🛁 \${t("bath")}</button>
+        <button class="${currentTab === "feeding" ? "active" : ""}" data-tab="feeding" type="button">🍼 ${t("feeding")}</button>
+        <button class="${currentTab === "diaper" ? "active" : ""}" data-tab="diaper" type="button">🧷 ${t("diaper")}</button>
+        <button class="${currentTab === "bath" ? "active" : ""}" data-tab="bath" type="button">🛁 ${t("bath")}</button>
       </div>
 
-      \${renderEntryForm()}
+      ${renderEntryForm()}
 
       <div class="timeline">
-        <div class="timeline-title"><h3>\${t("logToday")}</h3><span>\${dayEntries.length}</span></div>
-        \${dayEntries.length ? dayEntries.map(renderEntry).join("") : \`<div class="empty-state"><span>🌷</span><p>\${t("noRecords")}</p></div>\`}
+        <div class="timeline-title"><h3>${t("logToday")}</h3><span>${dayEntries.length}</span></div>
+        ${dayEntries.length ? dayEntries.map(renderEntry).join("") : `<div class="empty-state"><span>🌷</span><p>${t("noRecords")}</p></div>`}
       </div>
     </section>
 
     <section class="install-card">
       <div class="install-icon">⌂</div>
-      <div><strong>\${t("installTitle")}</strong><p>\${t("installSteps")}</p></div>
+      <div><strong>${t("installTitle")}</strong><p>${t("installSteps")}</p></div>
       <button id="install-help" class="small-text-button" type="button">ⓘ</button>
     </section>
-  \`;
+  `;
 
   bindMainEvents();
   updateSyncIndicator();
@@ -472,83 +472,83 @@ function renderCalendar() {
   let cells = "";
   for (let i = 0; i < mondayOffset; i++) cells += '<div class="calendar-day blank"></div>';
   for (let day = 1; day <= numberOfDays; day++) {
-    const key = \`\${year}-\${String(month).padStart(2, "0")}-\${String(day).padStart(2, "0")}\`;
+    const key = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const count = entriesForDate(key).length;
     const classes = ["calendar-day", key === state.selectedDate ? "selected" : "", key === todayKey() ? "is-today" : ""].filter(Boolean).join(" ");
-    cells += \`<button type="button" class="\${classes}" data-date="\${key}"><span>\${day}</span>\${count ? \`<i>\${count}</i>\` : ""}</button>\`;
+    cells += `<button type="button" class="${classes}" data-date="${key}"><span>${day}</span>${count ? `<i>${count}</i>` : ""}</button>`;
   }
-  return \`
+  return `
     <section class="calendar-panel">
       <div class="calendar-toolbar">
-        <button type="button" class="calendar-arrow" id="month-prev" aria-label="\${t("previous")}">‹</button>
-        <strong>\${new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : "en", { month: "long", year: "numeric" }).format(firstDay)}</strong>
-        <button type="button" class="calendar-arrow" id="month-next" aria-label="\${t("next")}">›</button>
+        <button type="button" class="calendar-arrow" id="month-prev" aria-label="${t("previous")}">‹</button>
+        <strong>${new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : "en", { month: "long", year: "numeric" }).format(firstDay)}</strong>
+        <button type="button" class="calendar-arrow" id="month-next" aria-label="${t("next")}">›</button>
       </div>
-      <div class="calendar-grid weekdays">\${start.map(day => \`<span>\${day}</span>\`).join("")}</div>
-      <div class="calendar-grid">\${cells}</div>
+      <div class="calendar-grid weekdays">${start.map(day => `<span>${day}</span>`).join("")}</div>
+      <div class="calendar-grid">${cells}</div>
     </section>
-  \`;
+  `;
 }
 
 function renderEntryForm() {
   if (currentTab === "feeding") {
-    return \`
+    return `
       <form id="entry-form" class="entry-form">
-        <label class="field-label">\${t("feeding")}</label>
+        <label class="field-label">${t("feeding")}</label>
         <div class="choice-grid three">
-          <label class="choice"><input type="radio" name="type" value="direct" checked><span>🤱<b>\${t("direct")}</b></span></label>
-          <label class="choice"><input type="radio" name="type" value="expressed"><span>🥛<b>\${t("expressed")}</b></span></label>
-          <label class="choice"><input type="radio" name="type" value="formula"><span>🍼<b>\${t("formula")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="direct" checked><span>🤱<b>${t("direct")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="expressed"><span>🥛<b>${t("expressed")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="formula"><span>🍼<b>${t("formula")}</b></span></label>
         </div>
         <div id="amount-field" class="form-row hidden">
-          <label class="input-wrap"><span id="amount-label">\${t("duration")} (\${t("minutes")})</span><input name="amount" type="number" min="1" max="999" inputmode="numeric" placeholder="15"></label>
-          <p class="field-hint" id="feeding-tip">\${t("directTip")}</p>
+          <label class="input-wrap"><span id="amount-label">${t("duration")} (${t("minutes")})</span><input name="amount" type="number" min="1" max="999" inputmode="numeric" placeholder="15"></label>
+          <p class="field-hint" id="feeding-tip">${t("directTip")}</p>
         </div>
-        <label class="input-wrap"><span>\${t("note")}</span><input name="note" maxlength="240" placeholder="\${t("notePlaceholder")}"></label>
-        <button class="primary-button" type="submit">＋ \${t("save")}</button>
+        <label class="input-wrap"><span>${t("note")}</span><input name="note" maxlength="240" placeholder="${t("notePlaceholder")}"></label>
+        <button class="primary-button" type="submit">＋ ${t("save")}</button>
       </form>
-    \`;
+    `;
   }
   if (currentTab === "diaper") {
-    return \`
+    return `
       <form id="entry-form" class="entry-form">
-        <label class="field-label">\${t("diaper")}</label>
+        <label class="field-label">${t("diaper")}</label>
         <div class="choice-grid four">
-          <label class="choice"><input type="radio" name="type" value="pee" checked><span>💧<b>\${t("pee")}</b></span></label>
-          <label class="choice"><input type="radio" name="type" value="poop"><span>💩<b>\${t("poop")}</b></span></label>
-          <label class="choice"><input type="radio" name="type" value="both"><span>🧷<b>\${t("both")}</b></span></label>
-          <label class="choice"><input type="radio" name="type" value="change"><span>✨<b>\${t("change")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="pee" checked><span>💧<b>${t("pee")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="poop"><span>💩<b>${t("poop")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="both"><span>🧷<b>${t("both")}</b></span></label>
+          <label class="choice"><input type="radio" name="type" value="change"><span>✨<b>${t("change")}</b></span></label>
         </div>
-        <label class="input-wrap"><span>\${t("note")}</span><input name="note" maxlength="240" placeholder="\${t("notePlaceholder")}"></label>
-        <button class="primary-button" type="submit">＋ \${t("save")}</button>
+        <label class="input-wrap"><span>${t("note")}</span><input name="note" maxlength="240" placeholder="${t("notePlaceholder")}"></label>
+        <button class="primary-button" type="submit">＋ ${t("save")}</button>
       </form>
-    \`;
+    `;
   }
-  return \`
+  return `
     <form id="entry-form" class="entry-form bath-form">
       <div class="bath-illustration">🛁</div>
-      <p>\${t("bath")}</p>
-      <label class="input-wrap"><span>\${t("note")}</span><input name="note" maxlength="240" placeholder="\${t("notePlaceholder")}"></label>
-      <button class="primary-button" type="submit">＋ \${t("bathDone")}</button>
+      <p>${t("bath")}</p>
+      <label class="input-wrap"><span>${t("note")}</span><input name="note" maxlength="240" placeholder="${t("notePlaceholder")}"></label>
+      <button class="primary-button" type="submit">＋ ${t("bathDone")}</button>
     </form>
-  \`;
+  `;
 }
 
 function renderEntry(entry) {
   const icon = entry.category === "feeding" ? (entry.type === "direct" ? "🤱" : "🍼")
     : entry.category === "diaper" ? (entry.type === "poop" || entry.type === "both" ? "💩" : "🧷") : "🛁";
   const detail = entryAmountLabel(entry);
-  return \`
+  return `
     <article class="entry-item">
-      <div class="entry-icon">\${icon}</div>
+      <div class="entry-icon">${icon}</div>
       <div class="entry-copy">
-        <strong>\${escapeHtml(entryTypeLabel(entry))}</strong>
-        <span>\${formatTime(entry.time)} \${detail ? \`· \${escapeHtml(detail)}\` : ""}</span>
-        \${entry.note ? \`<small>\${escapeHtml(entry.note)}</small>\` : ""}
+        <strong>${escapeHtml(entryTypeLabel(entry))}</strong>
+        <span>${formatTime(entry.time)} ${detail ? `· ${escapeHtml(detail)}` : ""}</span>
+        ${entry.note ? `<small>${escapeHtml(entry.note)}</small>` : ""}
       </div>
-      <button class="delete-button" type="button" data-delete="\${escapeHtml(entry.id)}" aria-label="\${t("delete")}">×</button>
+      <button class="delete-button" type="button" data-delete="${escapeHtml(entry.id)}" aria-label="${t("delete")}">×</button>
     </article>
-  \`;
+  `;
 }
 
 function bindMainEvents() {
@@ -589,11 +589,11 @@ function updateFeedingAmountField() {
   if (!field || !label || !tip) return;
   field.classList.remove("hidden");
   if (type === "direct") {
-    label.textContent = \`\${t("duration")} (\${t("minutes")})\`;
+    label.textContent = `${t("duration")} (${t("minutes")})`;
     tip.textContent = t("directTip");
     field.querySelector("input").placeholder = "15";
   } else {
-    label.textContent = \`\${t("amount")} (mL)\`;
+    label.textContent = `${t("amount")} (mL)`;
     tip.textContent = "";
     field.querySelector("input").placeholder = "90";
   }
@@ -611,7 +611,7 @@ async function addEntryFromForm(event) {
     return;
   }
   const entry = {
-    id: crypto.randomUUID ? crypto.randomUUID() : \`entry-\${Date.now()}-\${Math.random().toString(16).slice(2)}\`,
+    id: crypto.randomUUID ? crypto.randomUUID() : `entry-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     category: currentTab,
     type,
     amount,
@@ -652,7 +652,7 @@ async function deleteEntry(id) {
 function moveCalendarMonth(step) {
   const [year, month] = calendarMonth.split("-").map(Number);
   const date = new Date(year, month - 1 + step, 1);
-  calendarMonth = \`\${date.getFullYear()}-\${String(date.getMonth() + 1).padStart(2, "0")}\`;
+  calendarMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
   render();
 }
 
@@ -673,30 +673,30 @@ function renderModal() {
     return;
   }
   if (modalType === "profile") {
-    root.innerHTML = \`
+    root.innerHTML = `
       <div class="modal-backdrop" data-close-modal>
         <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div class="modal-header"><h2 id="modal-title">\${t("profileTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>
+          <div class="modal-header"><h2 id="modal-title">${t("profileTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>
           <form id="profile-form" class="modal-form">
-            <label class="input-wrap"><span>\${t("babyName")}</span><input name="name" required maxlength="40" value="\${escapeHtml(state.baby.name)}"></label>
-            <label class="input-wrap"><span>\${t("birthDate")}</span><input name="birthDate" type="date" required value="\${escapeHtml(state.baby.birthDate)}"></label>
-            <label class="input-wrap"><span>\${t("sex")}</span><select name="sex"><option value="">\${t("notSet")}</option><option value="boy" \${state.baby.sex === "boy" ? "selected" : ""}>\${t("boy")}</option><option value="girl" \${state.baby.sex === "girl" ? "selected" : ""}>\${t("girl")}</option></select></label>
+            <label class="input-wrap"><span>${t("babyName")}</span><input name="name" required maxlength="40" value="${escapeHtml(state.baby.name)}"></label>
+            <label class="input-wrap"><span>${t("birthDate")}</span><input name="birthDate" type="date" required value="${escapeHtml(state.baby.birthDate)}"></label>
+            <label class="input-wrap"><span>${t("sex")}</span><select name="sex"><option value="">${t("notSet")}</option><option value="boy" ${state.baby.sex === "boy" ? "selected" : ""}>${t("boy")}</option><option value="girl" ${state.baby.sex === "girl" ? "selected" : ""}>${t("girl")}</option></select></label>
             <div class="two-fields">
-              <label class="input-wrap"><span>\${t("birthHeight")}</span><input name="birthHeight" type="number" min="0" step="0.1" value="\${escapeHtml(state.baby.birthHeight)}"></label>
-              <label class="input-wrap"><span>\${t("birthWeight")}</span><input name="birthWeight" type="number" min="0" step="0.01" value="\${escapeHtml(state.baby.birthWeight)}"></label>
-              <label class="input-wrap"><span>\${t("currentHeight")}</span><input name="height" type="number" min="0" step="0.1" value="\${escapeHtml(state.baby.height)}"></label>
-              <label class="input-wrap"><span>\${t("currentWeight")}</span><input name="weight" type="number" min="0" step="0.01" value="\${escapeHtml(state.baby.weight)}"></label>
+              <label class="input-wrap"><span>${t("birthHeight")}</span><input name="birthHeight" type="number" min="0" step="0.1" value="${escapeHtml(state.baby.birthHeight)}"></label>
+              <label class="input-wrap"><span>${t("birthWeight")}</span><input name="birthWeight" type="number" min="0" step="0.01" value="${escapeHtml(state.baby.birthWeight)}"></label>
+              <label class="input-wrap"><span>${t("currentHeight")}</span><input name="height" type="number" min="0" step="0.1" value="${escapeHtml(state.baby.height)}"></label>
+              <label class="input-wrap"><span>${t("currentWeight")}</span><input name="weight" type="number" min="0" step="0.01" value="${escapeHtml(state.baby.weight)}"></label>
             </div>
-            <label class="input-wrap"><span>\${t("timeZone")}</span><select name="timeZone">
-              <option value="Asia/Shanghai" \${state.timeZone === "Asia/Shanghai" ? "selected" : ""}>中国 / China (Asia/Shanghai)</option>
-              <option value="Asia/Manila" \${state.timeZone === "Asia/Manila" ? "selected" : ""}>菲律宾 / Philippines (Asia/Manila)</option>
-              <option value="Asia/Tokyo" \${state.timeZone === "Asia/Tokyo" ? "selected" : ""}>日本 / Japan (Asia/Tokyo)</option>
+            <label class="input-wrap"><span>${t("timeZone")}</span><select name="timeZone">
+              <option value="Asia/Shanghai" ${state.timeZone === "Asia/Shanghai" ? "selected" : ""}>中国 / China (Asia/Shanghai)</option>
+              <option value="Asia/Manila" ${state.timeZone === "Asia/Manila" ? "selected" : ""}>菲律宾 / Philippines (Asia/Manila)</option>
+              <option value="Asia/Tokyo" ${state.timeZone === "Asia/Tokyo" ? "selected" : ""}>日本 / Japan (Asia/Tokyo)</option>
             </select></label>
-            <p class="field-hint">\${t("timezoneHint")}</p>
-            <div class="modal-actions"><button class="secondary-button" type="button" data-close-modal>\${t("cancel")}</button><button class="primary-button" type="submit">\${t("save")}</button></div>
+            <p class="field-hint">${t("timezoneHint")}</p>
+            <div class="modal-actions"><button class="secondary-button" type="button" data-close-modal>${t("cancel")}</button><button class="primary-button" type="submit">${t("save")}</button></div>
           </form>
         </section>
-      </div>\`;
+      </div>`;
     $$("#modal-root [data-close-modal]").forEach(el => el.addEventListener("click", event => {
       if (event.target === el || el.classList.contains("close-button") || el.tagName === "BUTTON") closeModal();
     }));
@@ -704,14 +704,14 @@ function renderModal() {
     return;
   }
   if (modalType === "install") {
-    root.innerHTML = \`
+    root.innerHTML = `
       <div class="modal-backdrop" data-close-modal>
         <section class="modal-card compact-modal" role="dialog" aria-modal="true">
-          <div class="modal-header"><h2>\${t("installTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>
-          <p class="install-instructions">\${t("installSteps")}</p>
-          <button class="primary-button" type="button" data-close-modal>\${t("close")}</button>
+          <div class="modal-header"><h2>${t("installTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>
+          <p class="install-instructions">${t("installSteps")}</p>
+          <button class="primary-button" type="button" data-close-modal>${t("close")}</button>
         </section>
-      </div>\`;
+      </div>`;
     $$("#modal-root [data-close-modal]").forEach(el => el.addEventListener("click", event => {
       if (event.target === el || el.tagName === "BUTTON") closeModal();
     }));
@@ -908,7 +908,7 @@ async function createFamily() {
   try {
     const familyRef = firebase.doc(firebase.collection(firebase.db, "families"));
     await firebase.setDoc(familyRef, {
-      name: \`\${state.baby.name || "Baby"} Family\`,
+      name: `${state.baby.name || "Baby"} Family`,
       baby: state.baby,
       timeZone: state.timeZone,
       createdBy: authUser.uid,
@@ -1032,62 +1032,62 @@ function setBusy(value) {
 
 function renderCloudModal() {
   const root = $("#modal-root");
-  const backdrop = \`<div class="modal-backdrop" data-close-modal><section class="modal-card cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-title"><div class="modal-header"><h2 id="cloud-title">☁ \${t("cloudTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>\`;
+  const backdrop = `<div class="modal-backdrop" data-close-modal><section class="modal-card cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-title"><div class="modal-header"><h2 id="cloud-title">☁ ${t("cloudTitle")}</h2><button type="button" class="close-button" data-close-modal>×</button></div>`;
   if (!firebaseConfigReady()) {
-    root.innerHTML = backdrop + \`
-      <div class="local-mode-note"><span class="local-mode-icon">▣</span><strong>\${t("localOnly")}</strong><p>\${t("localOnlyDesc")}</p></div>
-      <div class="setup-instructions"><strong>\${t("firebaseHelp")}</strong><p>\${t("firebaseSteps")}</p></div>
-      <div class="modal-actions"><button class="secondary-button" id="install-howto" type="button">\${t("installButton")}</button><button class="primary-button" type="button" data-close-modal>\${t("close")}</button></div>
-    </section></div>\`;
+    root.innerHTML = backdrop + `
+      <div class="local-mode-note"><span class="local-mode-icon">▣</span><strong>${t("localOnly")}</strong><p>${t("localOnlyDesc")}</p></div>
+      <div class="setup-instructions"><strong>${t("firebaseHelp")}</strong><p>${t("firebaseSteps")}</p></div>
+      <div class="modal-actions"><button class="secondary-button" id="install-howto" type="button">${t("installButton")}</button><button class="primary-button" type="button" data-close-modal>${t("close")}</button></div>
+    </section></div>`;
     bindModalClose();
     $("#install-howto").addEventListener("click", () => { modalType = "install"; renderModal(); });
     return;
   }
   if (!authReady) {
-    root.innerHTML = backdrop + \`<div class="empty-state"><span>☁</span><p>\${language === "zh" ? "正在连接云端…" : "Connecting to cloud…"}</p></div></section></div>\`;
+    root.innerHTML = backdrop + `<div class="empty-state"><span>☁</span><p>${language === "zh" ? "正在连接云端…" : "Connecting to cloud…"}</p></div></section></div>`;
     bindModalClose();
     return;
   }
   if (!authUser) {
-    root.innerHTML = backdrop + \`
-      <div class="auth-tabs"><button type="button" data-auth-mode="login" class="\${authMode === "login" ? "active" : ""}">\${t("signIn")}</button><button type="button" data-auth-mode="register" class="\${authMode === "register" ? "active" : ""}">\${t("createAccount")}</button></div>
+    root.innerHTML = backdrop + `
+      <div class="auth-tabs"><button type="button" data-auth-mode="login" class="${authMode === "login" ? "active" : ""}">${t("signIn")}</button><button type="button" data-auth-mode="register" class="${authMode === "register" ? "active" : ""}">${t("createAccount")}</button></div>
       <form id="auth-form" class="modal-form">
-        <label class="input-wrap"><span>\${t("email")}</span><input name="email" type="email" autocomplete="email" required></label>
-        <label class="input-wrap"><span>\${t("password")}</span><input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
-        <button class="primary-button" type="submit" \${busy ? "disabled" : ""}>\${busy ? "…" : (authMode === "register" ? t("register") : t("login"))}</button>
+        <label class="input-wrap"><span>${t("email")}</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="input-wrap"><span>${t("password")}</span><input name="password" type="password" minlength="6" autocomplete="current-password" required></label>
+        <button class="primary-button" type="submit" ${busy ? "disabled" : ""}>${busy ? "…" : (authMode === "register" ? t("register") : t("login"))}</button>
       </form>
-      <p class="field-hint security-hint">\${language === "zh" ? "爸爸和妈妈分别使用自己的邮箱账号，不要共用密码。" : "Each parent should use their own email account. Do not share passwords."}</p>
-    </section></div>\`;
+      <p class="field-hint security-hint">${language === "zh" ? "爸爸和妈妈分别使用自己的邮箱账号，不要共用密码。" : "Each parent should use their own email account. Do not share passwords."}</p>
+    </section></div>`;
     bindModalClose();
     $$("[data-auth-mode]").forEach(button => button.addEventListener("click", () => { authMode = button.dataset.authMode; renderCloudModal(); }));
     $("#auth-form").addEventListener("submit", createAccountOrLogin);
     return;
   }
   if (!familyId) {
-    root.innerHTML = backdrop + \`
-      <div class="signed-in-line"><span class="status-dot"></span><span>\${escapeHtml(authUser.email || "")}</span></div>
-      <p class="modal-description">\${t("familyDesc")}</p>
-      <button id="create-family" class="primary-button" type="button" \${busy ? "disabled" : ""}>＋ \${t("createFamily")}</button>
+    root.innerHTML = backdrop + `
+      <div class="signed-in-line"><span class="status-dot"></span><span>${escapeHtml(authUser.email || "")}</span></div>
+      <p class="modal-description">${t("familyDesc")}</p>
+      <button id="create-family" class="primary-button" type="button" ${busy ? "disabled" : ""}>＋ ${t("createFamily")}</button>
       <div class="separator"><span>OR</span></div>
       <form id="join-family-form" class="modal-form">
-        <label class="input-wrap"><span>\${t("inviteCode")}</span><input name="code" maxlength="10" autocapitalize="characters" autocomplete="off" required placeholder="ABCD234567"></label>
-        <button class="secondary-button" type="submit" \${busy ? "disabled" : ""}>\${t("joinFamily")}</button>
+        <label class="input-wrap"><span>${t("inviteCode")}</span><input name="code" maxlength="10" autocapitalize="characters" autocomplete="off" required placeholder="ABCD234567"></label>
+        <button class="secondary-button" type="submit" ${busy ? "disabled" : ""}>${t("joinFamily")}</button>
       </form>
-      <button id="sign-out" class="plain-button" type="button">\${t("signOut")}</button>
-    </section></div>\`;
+      <button id="sign-out" class="plain-button" type="button">${t("signOut")}</button>
+    </section></div>`;
     bindModalClose();
     $("#create-family").addEventListener("click", createFamily);
     $("#join-family-form").addEventListener("submit", joinFamily);
     $("#sign-out").addEventListener("click", signOut);
     return;
   }
-  root.innerHTML = backdrop + \`
-    <div class="family-connected"><span class="status-dot"></span><div><strong>\${t("familyConnected")}</strong><p>\${escapeHtml(familyName)}</p><small>\${escapeHtml(authUser.email || "")}</small></div></div>
-    <div class="invite-section"><h3>\${t("invite")}</h3><p>\${t("inviteReady")}</p><button class="primary-button" id="generate-invite" type="button" \${busy ? "disabled" : ""}>\${t("generateInvite")}</button>
-      \${inviteCodeShown ? \`<div class="invite-code-box"><strong>\${inviteCodeShown}</strong><button type="button" id="copy-invite">\${t("copy")}</button></div>\` : ""}
+  root.innerHTML = backdrop + `
+    <div class="family-connected"><span class="status-dot"></span><div><strong>${t("familyConnected")}</strong><p>${escapeHtml(familyName)}</p><small>${escapeHtml(authUser.email || "")}</small></div></div>
+    <div class="invite-section"><h3>${t("invite")}</h3><p>${t("inviteReady")}</p><button class="primary-button" id="generate-invite" type="button" ${busy ? "disabled" : ""}>${t("generateInvite")}</button>
+      ${inviteCodeShown ? `<div class="invite-code-box"><strong>${inviteCodeShown}</strong><button type="button" id="copy-invite">${t("copy")}</button></div>` : ""}
     </div>
-    <div class="modal-actions"><button class="secondary-button" type="button" id="sign-out">\${t("signOut")}</button><button class="primary-button" type="button" data-close-modal>\${t("close")}</button></div>
-  </section></div>\`;
+    <div class="modal-actions"><button class="secondary-button" type="button" id="sign-out">${t("signOut")}</button><button class="primary-button" type="button" data-close-modal>${t("close")}</button></div>
+  </section></div>`;
   bindModalClose();
   $("#generate-invite").addEventListener("click", generateInvite);
   $("#copy-invite")?.addEventListener("click", copyInvite);
