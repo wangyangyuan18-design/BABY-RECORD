@@ -71,3 +71,44 @@ Every push to any branch, every pull request, and manual workflow dispatch start
 4. Extract the ZIP file and install `BabyRecord-debug.apk` on an Android device.
 
 Repository: https://github.com/wangyangyuan18-design/BABY-RECORD
+
+## Web app / 网页版（PWA）
+
+The repository now contains an installable bilingual web app in `web/`. It supports feeding, diaper, bath, daily totals, month calendar, baby profile, local browser storage, and a family sharing flow backed by Firebase Authentication + Cloud Firestore.
+
+仓库现已增加中英双语 PWA 网页版，支持喂养、尿布、洗澡、每日统计、月历、宝宝资料、本机保存，以及基于 Firebase 的家庭共享/云同步流程。
+
+### Publish the web app / 发布网页
+
+1. Open **Settings → Pages** in this GitHub repository.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions** and save.
+3. The `Deploy Baby Record Web App` workflow will publish the site after the next push. The expected URL is:
+   `https://wangyangyuan18-design.github.io/BABY-RECORD/`
+4. Open the URL in Safari on the iPhone. Tap **Share → Add to Home Screen**.
+
+首次需要在 GitHub 仓库设置中手动启用 Pages：**Settings → Pages → Build and deployment → Source: GitHub Actions**。启用后，工作流会自动发布网页。
+
+### Enable family cloud sync / 开启家庭云同步
+
+Until Firebase is configured, the PWA works in local-only mode: records stay in the browser on the current device and are not shared with another phone.
+
+Firebase 尚未配置前，网页可以单机记录，但数据只保存在当前浏览器，爸爸和妈妈两台手机之间还不会同步。
+
+1. Create a project in [Firebase Console](https://console.firebase.google.com/), then register a **Web app**.
+2. In **Authentication → Sign-in method**, enable **Email/Password**.
+3. Create a **Cloud Firestore** database.
+4. Publish the security rules from the repository's `firestore.rules` file.
+5. Copy the Firebase Web app configuration values into `web/firebase-config.js` and commit the change. The Firebase web config is public project-identification data; **never** place service-account private keys or Admin SDK credentials in the web app.
+6. Open the PWA on the first parent's phone, create an account, and create the family space. Generate a 48-hour invitation code from **☁**. The other parent signs in on their own account and joins with that code.
+
+两位家长分别注册自己的邮箱账号。第一位家长创建家庭空间并生成邀请码；第二位家长登录后输入邀请码加入。宝宝资料和每条记录都会保存在同一个家庭空间中。
+
+The family reporting time zone defaults to `Asia/Shanghai`; either parent can change it in the baby profile. Both devices use this shared time zone for daily totals, regardless of the phone's own time zone.
+
+家庭统计时区默认是 `Asia/Shanghai)，可在宝宝资料中调整。即使爸爸、妈妈手机所在国家不同，每日统计也按同一个家庭时区计算。
+
+### Important / 注意
+
+- The existing native Android APK still stores its data locally. To use shared data immediately, open this same PWA on **both** Android and iPhone. Native Android-to-cloud sync is a separate follow-up change.
+- Existing Android local records are not automatically merged into the PWA. When the first parent creates the family space from a browser that already has local PWA records, those browser records are imported.
+- Do not use the PWA with sensitive medical information beyond the intended baby-care log. Review Firebase access rules and privacy settings before sharing the app publicly.
