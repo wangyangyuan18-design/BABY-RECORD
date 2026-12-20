@@ -324,7 +324,7 @@ function ageLabel(dateKey = state.selectedDate) {
 
 function formatDate(key, options = {}) {
   return new Intl.DateTimeFormat(language === "zh" ? "zh-CN" : "en", {
-    timeZone: state.timeZone,
+    timeZone: "UTC",
     year: "numeric", month: "short", day: "numeric",
     ...options
   }).format(parseDateKey(key));
@@ -568,6 +568,7 @@ function bindMainEvents() {
     if (event.target.name === "type" && currentTab === "feeding") updateFeedingAmountField();
   });
   $("#entry-form")?.addEventListener("submit", addEntryFromForm);
+  if (currentTab === "feeding") updateFeedingAmountField();
   $$("[data-delete]").forEach(button => button.addEventListener("click", () => deleteEntry(button.dataset.delete)));
   $$("[data-date]").forEach(button => button.addEventListener("click", () => {
     state.selectedDate = button.dataset.date;
