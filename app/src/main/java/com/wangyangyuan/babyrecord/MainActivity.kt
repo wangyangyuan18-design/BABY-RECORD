@@ -270,6 +270,241 @@ fun BabyRecordApp() {
 }
 
 @Composable
+fun DailySummaryCard(stats: DailyStats, onOpenCalendar: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("今日统计 / Today's summary", style = MaterialTheme.typography.titleSmall)
+                TextButton(onClick = onOpenCalendar, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                    Text("月历 / Calendar")
+                }
+            }
+            Row(Modifier.fillMaxWidth()) {
+                SummaryMetric("喂养 / Feeds", stats.feedingCount.toString(), Modifier.weight(1f))
+                SummaryMetric("奶量 / Milk", "${stats.bottleMilkMl} mL", Modifier.weight(1f))
+                SummaryMetric("尿布 / Diapers", stats.diaperCount.toString(), Modifier.weight(1f))
+                SummaryMetric("洗澡 / Baths", stats.bathCount.toString(), Modifier.weight(1f))
+            }
+            Text(
+                "奶量仅统计瓶喂母乳和配方奶；按手机本地时间 00:00 分日。\n" +
+                    "Milk total counts bottle-fed breast milk and formula only; each day starts at local midnight.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun SummaryMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.padding(horizontal = 2.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun CalendarDialog(
+    entries: List<Entry>,
+    initialDate: LocalDate,
+    onDismiss: () -> Unit
+) {
+    var visibleMonth by remember(initialDate) { mutableStateOf(initialDate.withDayOfMonth(1)) }
+    var selectedDate by remember(initialDate) { mutableStateOf(initialDate) }
+    val daysInMonth = visibleMonth.lengthOfMonth()
+    val firstOffset = visibleMonth.dayOfWeek.value - 1
+    val calendarCells = remember(visibleMonth) {
+        buildList<LocalDate?> {
+            repeat(firstOffset) { add(null) }
+            for (day in 1..daysInMonth) add(visibleMonth.withDayOfMonth(day))
+            while (size % 7 != 0) add(null)
+        }
+    }
+    val selectedStats = remember(entries, selectedDate) { summarizeDay(entries, selectedDate) }
+    val selectedEntries = remember(entries, selectedDate) {
+        entries.filter { entryDate(it) == selectedDate }.sortedByDescending { it.time }
+    }
+    val monthName = visibleMonth.month.name.lowercase().replaceFirstChar { it.titlecase() }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Card(
+            Modifier.fillMaxWidth().heightIn(max = 720.dp),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("每日统计月历 / Daily Calendar", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "每天从 00:00 开始计算 / Day boundary: 00:00",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = onDismiss, contentPadding = PaddingValues(4.dp)) {
+                        Text("关闭 / Close")
+                    }
+                }
+
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TextButton(
+                        onClick = {
+                            visibleMonth = visibleMonth.minusMonths(1)
+                            selectedDate = visibleMonth
+                        }
+                    ) { Text("‹ 上月 / Prev") }
+                    Text(
+                        "${visibleMonth.year}年 ${visibleMonth.monthValue}月 / $monthName",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    TextButton(
+                        onClick = {
+                            visibleMonth = visibleMonth.plusMonths(1)
+                            selectedDate = visibleMonth
+                        }
+                    ) { Text("下月 / Next ›") }
+                }
+
+                Row(Modifier.fillMaxWidth()) {
+                    listOf("一", "二", "三", "四", "五", "六", "日").forEach { weekday ->
+                        Text(
+                            weekday,
+                            Modifier.weight(1f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                calendarCells.chunked(7).forEach { week ->
+                    Row(Modifier.fillMaxWidth()) {
+                        week.forEach { date ->
+                            val cellModifier = Modifier.weight(1f).padding(1.dp).height(54.dp)
+                            if (date == null) {
+                                Spacer(cellModifier)
+                            } else {
+                                val stats = summarizeDay(entries, date)
+                                val isSelected = date == selectedDate
+                                val hasData = stats.feedingCount + stats.diaperCount + stats.bathCount > 0
+                                TextButton(
+                                    onClick = { selectedDate = date },
+                                    modifier = cellModifier,
+                                    contentPadding = PaddingValues(1.dp),
+                                    colors = if (isSelected) {
+                                        ButtonDefaults.textButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    } else {
+                                        ButtonDefaults.textButtonColors()
+                                    },
+                                    shape = MaterialTheme.shapes.small
+                                ) {
+                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                        Text(
+                                            date.dayOfMonth.toString(),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        Text(
+                                            if (hasData) "${stats.feedingCount}·${stats.diaperCount}·${stats.bathCount}" else "—",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    "喂养 · 尿布 · 洗澡 / Feeds · Diapers · Baths",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                HorizontalDivider()
+                Text(
+                    "${selectedDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))} 统计 / Daily totals",
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    SummaryMetric("喂养 / Feeds", selectedStats.feedingCount.toString(), Modifier.weight(1f))
+                    SummaryMetric("瓶喂奶量 / Milk", "${selectedStats.bottleMilkMl} mL", Modifier.weight(1f))
+                    SummaryMetric("尿布 / Diapers", selectedStats.diaperCount.toString(), Modifier.weight(1f))
+                    SummaryMetric("洗澡 / Baths", selectedStats.bathCount.toString(), Modifier.weight(1f))
+                }
+                Text(
+                    "瓶喂母乳 ${selectedStats.expressedMilkMl} mL · 配方奶 ${selectedStats.formulaMilkMl} mL\n" +
+                        "Expressed milk ${selectedStats.expressedMilkMl} mL · Formula ${selectedStats.formulaMilkMl} mL",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text("记录明细 / Entries", style = MaterialTheme.typography.titleSmall)
+                if (selectedEntries.isEmpty()) {
+                    Text("这一天没有记录 / No records for this day", style = MaterialTheme.typography.bodySmall)
+                } else {
+                    selectedEntries.take(20).forEach { entry ->
+                        Column(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
+                            val time = runCatching {
+                                LocalDateTime.parse(entry.time).format(DateTimeFormatter.ofPattern("HH:mm"))
+                            }.getOrDefault("")
+                            Text("$time  ·  ${entry.type}", style = MaterialTheme.typography.bodySmall)
+                            if (entry.amount.isNotBlank()) {
+                                Text("${entry.amount} ${entry.unit}", style = MaterialTheme.typography.labelSmall)
+                            }
+                            if (entry.note.isNotBlank()) {
+                                Text(entry.note, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    }
+                    if (selectedEntries.size > 20) {
+                        Text(
+                            "仅显示最近 20 条 / Showing the latest 20 entries",
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    Text("完成 / Done")
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ProfileDialog(baby: Baby, onSave: (Baby) -> Unit, onDismiss: () -> Unit) {
     var name by remember(baby) { mutableStateOf(baby.name) }
     var date by remember(baby) { mutableStateOf(baby.birthDate) }
