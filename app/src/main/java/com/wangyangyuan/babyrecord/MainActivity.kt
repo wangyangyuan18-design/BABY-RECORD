@@ -324,6 +324,18 @@ fun SummaryMetric(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun CalendarDayContent(date: LocalDate, stats: DailyStats, hasData: Boolean) {
+    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            if (hasData) "${stats.feedingCount}·${stats.diaperCount}·${stats.bathCount}" else "—",
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
 fun CalendarDialog(
     entries: List<Entry>,
     initialDate: LocalDate,
@@ -397,7 +409,7 @@ fun CalendarDialog(
                 }
 
                 Row(Modifier.fillMaxWidth()) {
-                    listOf("一", "二", "三", "四", "五", "六", "日").forEach { weekday ->
+                    listOf("一/M", "二/T", "三/W", "四/T", "五/F", "六/S", "日/S").forEach { weekday ->
                         Text(
                             weekday,
                             Modifier.weight(1f),
@@ -418,30 +430,23 @@ fun CalendarDialog(
                                 val stats = summarizeDay(entries, date)
                                 val isSelected = date == selectedDate
                                 val hasData = stats.feedingCount + stats.diaperCount + stats.bathCount > 0
-                                TextButton(
-                                    onClick = { selectedDate = date },
-                                    modifier = cellModifier,
-                                    contentPadding = PaddingValues(1.dp),
-                                    colors = if (isSelected) {
-                                        ButtonDefaults.textButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    } else {
-                                        ButtonDefaults.textButtonColors()
-                                    },
-                                    shape = MaterialTheme.shapes.small
-                                ) {
-                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                                        Text(
-                                            date.dayOfMonth.toString(),
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            if (hasData) "${stats.feedingCount}·${stats.diaperCount}·${stats.bathCount}" else "—",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            maxLines = 1
-                                        )
+                                if (isSelected) {
+                                    FilledTonalButton(
+                                        onClick = { selectedDate = date },
+                                        modifier = cellModifier,
+                                        contentPadding = PaddingValues(1.dp),
+                                        shape = MaterialTheme.shapes.small
+                                    ) {
+                                        CalendarDayContent(date, stats, hasData)
+                                    }
+                                } else {
+                                    TextButton(
+                                        onClick = { selectedDate = date },
+                                        modifier = cellModifier,
+                                        contentPadding = PaddingValues(1.dp),
+                                        shape = MaterialTheme.shapes.small
+                                    ) {
+                                        CalendarDayContent(date, stats, hasData)
                                     }
                                 }
                             }
@@ -468,6 +473,11 @@ fun CalendarDialog(
                 Text(
                     "瓶喂母乳 ${selectedStats.expressedMilkMl} mL · 配方奶 ${selectedStats.formulaMilkMl} mL\n" +
                         "Expressed milk ${selectedStats.expressedMilkMl} mL · Formula ${selectedStats.formulaMilkMl} mL",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "尿液 ${selectedStats.peeCount} · 便便 ${selectedStats.poopCount} · 换尿布 ${selectedStats.diaperChangeCount}\n" +
+                        "Pee ${selectedStats.peeCount} · Poop ${selectedStats.poopCount} · Changes ${selectedStats.diaperChangeCount}",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text("记录明细 / Entries", style = MaterialTheme.typography.titleSmall)
