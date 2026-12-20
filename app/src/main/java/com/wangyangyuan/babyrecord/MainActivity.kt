@@ -305,8 +305,8 @@ fun FeedingPage(onAdd: (String, String, String, String) -> Unit, entries: List<E
                 Text("喂养参考 / Feeding Guidance", style = MaterialTheme.typography.titleSmall)
                 Text(feedingAdvice(days), style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "亲喂母乳不必强行换算成 mL。瓶喂量会因体重、月龄、成长情况和饥饱信号而不同；请按需喂养并遵循儿科医生建议。\n" +
-                        "For direct breastfeeding, there is no need to estimate mL. Bottle amounts vary with weight, age, growth and hunger/fullness cues. Feed responsively and follow your pediatrician's advice.",
+                    "上方毫升数主要是配方奶瓶喂的一般参考，不是必须完成的目标；瓶喂母乳也应按宝宝信号调整。亲喂母乳不必强行换算成 mL。请结合体重增长和儿科医生建议。\\n" +
+                        "The mL figures above are general formula bottle-feeding references, not targets. Adjust expressed milk feeds to your baby's cues too. Do not convert direct breastfeeding into mL. Follow growth and your pediatrician's advice.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
