@@ -53,19 +53,25 @@ data class Entry(
 class BabyRecordStore(context: Context) {
     private val preferences = context.getSharedPreferences("baby_record_local", Context.MODE_PRIVATE)
 
-    fun loadBaby(): Baby = runCatching {
-        val raw = preferences.getString("baby_profile", null) ?: return Baby()
-        val value = JSONObject(raw)
-        Baby(
-            name = value.optString("name", "Baby"),
-            birthDate = value.optString("birthDate", LocalDate.now().toString()),
-            sex = value.optString("sex", "未设置 / Not set"),
-            birthHeight = value.optString("birthHeight", ""),
-            birthWeight = value.optString("birthWeight", ""),
-            height = value.optString("height", ""),
-            weight = value.optString("weight", "")
-        )
-    }.getOrDefault(Baby())
+    fun loadBaby(): Baby {
+        return runCatching {
+            val raw = preferences.getString("baby_profile", null)
+            if (raw.isNullOrBlank()) {
+                Baby()
+            } else {
+                val value = JSONObject(raw)
+                Baby(
+                    name = value.optString("name", "Baby"),
+                    birthDate = value.optString("birthDate", LocalDate.now().toString()),
+                    sex = value.optString("sex", "未设置 / Not set"),
+                    birthHeight = value.optString("birthHeight", ""),
+                    birthWeight = value.optString("birthWeight", ""),
+                    height = value.optString("height", ""),
+                    weight = value.optString("weight", "")
+                )
+            }
+        }.getOrDefault(Baby())
+    }
 
     fun loadEntries(): List<Entry> = runCatching {
         val raw = preferences.getString("care_entries", "[]") ?: "[]"
