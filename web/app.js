@@ -242,6 +242,7 @@ let familyName = "";
 let unsubscribeFamily = null;
 let unsubscribeEntries = null;
 let authReady = false;
+let firebaseInitError = false;
 let inviteCodeShown = "";
 let authMode = "login";
 let busy = false;
@@ -803,6 +804,7 @@ async function initialiseFirebase() {
       ...authSdk, ...dbSdk, auth, db,
       app, setDoc: dbSdk.setDoc, doc: dbSdk.doc, deleteDoc: dbSdk.deleteDoc
     };
+    firebaseInitError = false;
     authSdk.onAuthStateChanged(auth, async user => {
       authUser = user;
       authReady = true;
@@ -830,6 +832,9 @@ async function initialiseFirebase() {
     });
   } catch (error) {
     console.error("Firebase could not be initialised:", error);
+    firebaseInitError = true;
+    authReady = true;
+    if (modalType === "cloud") renderCloudModal();
     showToast("Firebase 初始化失败 / Could not connect to Firebase");
   }
 }
@@ -958,11 +963,14 @@ async function joinFamily(event) {
     const inviteSnap = await firebase.getDoc(inviteRef);
     if (!inviteSnap.exists()) throw new Error("INVALID_INVITE");
     const invite = inviteSnap.data();
-    if (invite.usedBy || invite.expiresAt.toDate() <= new Date()) throw new Error("INVALID_INVITE");
-    await firebase.updateDoc(inviteRef, {
-      usedBy: authUser.uid,
-      usedAt: firebase.serverTimestamp()
-    });
+    if ((invite.usedBy && invite.usedBy !== authUser.uid) || invite.expiresAt.toDate() <= new Date()) throw new Error("INVALID_INVITE");
+    // Allow the same parent to retry if the invite was claimed but joining was interrupted.
+    if (!invite.usedBy) {
+      await firebase.updateDoc(inviteRef, {
+        usedBy: authUser.uid,
+        usedAt: firebase.serverTimestamp()
+      });
+    }
     await firebase.setDoc(firebase.doc(firebase.db, "families", invite.familyId, "members", authUser.uid), {
       role: "member",
       displayName: authUser.email || "Parent",
@@ -1041,6 +1049,14 @@ function renderCloudModal() {
     </section></div>`;
     bindModalClose();
     $("#install-howto").addEventListener("click", () => { modalType = "install"; renderModal(); });
+    return;
+  }
+  if (firebaseInitError || !firebase) {
+    root.innerHTML = backdrop + `
+      <div class="local-mode-note"><strong>Firebase 连接失败 / Firebase connection failed</strong><p>${language === "zh" ? "请检查 web/firebase-config.js 中的项目配置，以及 Authentication、Firestore 是否已启用。" : "Check the project values in web/firebase-config.js and make sure Authentication and Firestore are enabled."}</p></div>
+      <div class="modal-actions"><button class="primary-button" type="button" data-close-modal>${t("close")}</button></div>
+    </section></div>`;
+    bindModalClose();
     return;
   }
   if (!authReady) {
