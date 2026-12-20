@@ -317,17 +317,23 @@ fun FeedingPage(onAdd: (String, String, String, String) -> Unit, entries: List<E
 
 fun feedingAdvice(days: Long): String = when {
     days < 7 ->
-        "出生第 1 周：通常按需喂养，常见每天 8–12 次；奶量会逐日变化。\n" +
-            "Week 1: Feed on demand. Many newborns feed about 8–12 times in 24 hours; intake changes day by day."
+        "出生第 1 周：配方奶瓶喂可先参考约 30–60 mL/次，通常每天约 8–12 次；宝宝有饥饿信号时及时回应。\n" +
+            "Week 1: For formula bottle-feeding, a starting reference is about 30–60 mL (1–2 oz) per feed, often 8–12 feeds a day. Respond to hunger cues."
     days < 30 ->
-        "出生 1 个月内：继续按需喂养，观察吞咽、饱足信号、湿尿布和体重增长。\n" +
-            "Under 1 month: Continue responsive feeding. Watch swallowing, fullness cues, wet diapers and weight gain."
+        "出生第 1 个月：奶量逐步增加；到满月时，配方奶常见约 90–120 mL/次。\n" +
+            "Month 1: Bottle amounts gradually increase; by the end of the first month, formula feeds are often around 90–120 mL (3–4 oz)."
+    days < 60 ->
+        "约 1–2 个月：配方奶瓶喂可参考约 90–150 mL/次；具体按宝宝食欲和成长情况调整。\n" +
+            "Around 1–2 months: A formula bottle-feed reference is about 90–150 mL (3–5 oz) per feed. Adjust to your baby's appetite and growth."
+    days < 120 ->
+        "约 2–4 个月：配方奶瓶喂常见约 120–180 mL/次；不要强迫宝宝喝完。\n" +
+            "Around 2–4 months: Formula bottle feeds are often about 120–180 mL (4–6 oz). Do not force your baby to finish the bottle."
     days < 180 ->
-        "约 1–6 个月：母乳或配方奶仍是主要营养来源；按宝宝需求喂养，不要强迫喝完。\n" +
-            "Around 1–6 months: Breast milk or formula remains the main nutrition source. Follow your baby's cues; do not force-feed."
+        "约 4–6 个月：配方奶瓶喂常见约 180–240 mL/次；接近 6 个月时可与儿科医生讨论辅食。\n" +
+            "Around 4–6 months: Formula bottle feeds may be about 180–240 mL (6–8 oz). Discuss starting solids with your pediatrician around 6 months."
     else ->
-        "约 6 个月及以上：可在适当时机逐步添加辅食，同时继续母乳或配方奶；根据发育情况调整。\n" +
-            "Around 6 months and older: Introduce complementary foods when developmentally ready while continuing breast milk or formula."
+        "约 6 个月及以上：根据发育准备情况逐步添加辅食，继续母乳或配方奶；奶量需结合辅食摄入、体重和医生建议调整。\n" +
+            "Around 6 months and older: Introduce complementary foods when developmentally ready and continue breast milk or formula. Adjust milk amounts for solids intake, growth and your pediatrician's advice."
 }
 
 @Composable
