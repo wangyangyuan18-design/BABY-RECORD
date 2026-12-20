@@ -20,7 +20,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.time.Duration
 import java.util.UUID
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +50,45 @@ data class Entry(
     val time: String = LocalDateTime.now().toString(),
     val note: String = ""
 )
+
+data class DailyStats(
+    val feedingCount: Int = 0,
+    val bottleMilkMl: Int = 0,
+    val diaperCount: Int = 0,
+    val bathCount: Int = 0,
+    val expressedMilkMl: Int = 0,
+    val formulaMilkMl: Int = 0,
+    val peeCount: Int = 0,
+    val poopCount: Int = 0,
+    val diaperChangeCount: Int = 0
+)
+
+fun entryDate(entry: Entry): LocalDate? =
+    runCatching { LocalDateTime.parse(entry.time).toLocalDate() }.getOrNull()
+
+fun summarizeDay(entries: List<Entry>, date: LocalDate): DailyStats {
+    val dayEntries = entries.filter { entryDate(it) == date }
+    val feeding = dayEntries.filter { it.category == "FEEDING" }
+    val diaper = dayEntries.filter { it.category == "DIAPER" }
+    val bath = dayEntries.count { it.category == "BATH" }
+
+    fun amountFor(typePart: String? = null): Int =
+        feeding.filter {
+            it.unit == "mL" && (typePart == null || it.type.contains(typePart, ignoreCase = true))
+        }.sumOf { (it.amount.toDoubleOrNull() ?: 0.0).toInt() }
+
+    return DailyStats(
+        feedingCount = feeding.size,
+        bottleMilkMl = amountFor(),
+        diaperCount = diaper.size,
+        bathCount = bath,
+        expressedMilkMl = amountFor("母乳") + amountFor("breast milk"),
+        formulaMilkMl = amountFor("配方奶") + amountFor("Formula"),
+        peeCount = diaper.count { it.type.contains("尿") || it.type.contains("Pee", true) },
+        poopCount = diaper.count { it.type.contains("便") || it.type.contains("Poop", true) },
+        diaperChangeCount = diaper.count { it.type.contains("更换") || it.type.contains("change", true) }
+    )
+}
 
 /** Local-only storage. Profile and records stay on this phone; there is no cloud upload. */
 class BabyRecordStore(context: Context) {
@@ -135,11 +176,25 @@ fun BabyRecordApp() {
     var showProfile by remember {
         mutableStateOf(baby.birthDate == LocalDate.now().toString() && baby.name == "Baby")
     }
+    var showCalendar by remember { mutableStateOf(false) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
 
     LaunchedEffect(baby, entries) { store.save(baby, entries) }
 
+    // Refresh the dashboard at local midnight, even when the app stays open.
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = LocalDateTime.now()
+            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay()
+            val waitMillis = Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1000L)
+            delay(waitMillis)
+            today = LocalDate.now()
+        }
+    }
+
+    val todayStats = remember(entries, today) { summarizeDay(entries, today) }
     val days = runCatching {
-        ChronoUnit.DAYS.between(LocalDate.parse(baby.birthDate), LocalDate.now()).coerceAtLeast(0)
+        ChronoUnit.DAYS.between(LocalDate.parse(baby.birthDate), today).coerceAtLeast(0)
     }.getOrDefault(0)
 
     MaterialTheme {
@@ -173,7 +228,9 @@ fun BabyRecordApp() {
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
+                DailySummaryCard(stats = todayStats, onOpenCalendar = { showCalendar = true })
+                Spacer(Modifier.height(8.dp))
 
                 when (tab) {
                     0 -> FeedingPage(
@@ -199,6 +256,13 @@ fun BabyRecordApp() {
                     baby = baby,
                     onSave = { baby = it; showProfile = false },
                     onDismiss = { showProfile = false }
+                )
+            }
+            if (showCalendar) {
+                CalendarDialog(
+                    entries = entries,
+                    initialDate = today,
+                    onDismiss = { showCalendar = false }
                 )
             }
         }
