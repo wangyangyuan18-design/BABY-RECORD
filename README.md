@@ -41,6 +41,15 @@ Baby profile and care records are saved locally on the Android device using app-
 The age-stage text is general information, not a medical prescription. Feeding needs differ by baby, weight, growth and feeding cues. Direct breastfeeding volume should not be guessed from duration. Follow your pediatrician's advice.
 月龄提示仅供一般信息参考，不是医疗处方。宝宝的喂养需求受体重、成长情况和饥饱信号影响；亲喂时长不能准确换算为奶量。请以儿科医生建议为准。
 
+
+The feeding card displays approximate formula bottle-feeding volumes by age as educational reference points, including approximately 30–60 mL per feed in the first week and a gradual increase during the first months. These are not targets and are not a prescription for an individual baby. Direct breastfeeding should not be converted into a guessed mL amount. Follow the baby's hunger/fullness cues, growth and pediatric advice.
+
+喂养页面会根据宝宝日龄/月龄显示配方奶瓶喂的粗略参考量，例如出生第一周约 30–60 mL/次，随后随月龄逐步增加。这些数值不是必须完成的目标，也不是针对某个宝宝的处方。亲喂母乳不应按时长猜算毫升数。请结合宝宝饥饱信号、体重增长和儿科医生建议调整。
+
+Reference sources / 参考来源:
+- CDC: https://www.cdc.gov/infant-toddler-nutrition/formula-feeding/how-much-and-how-often.html
+- American Academy of Pediatrics: https://www.healthychildren.org/English/ages-stages/baby/formula-feeding/Pages/amount-and-schedule-of-formula-feedings.aspx
+
 ## Build APK with GitHub Actions / 自动构建 APK
 
 Every push to any branch, every pull request, and manual workflow dispatch starts the Android APK build.
