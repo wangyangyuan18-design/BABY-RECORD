@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "宝宝记录 Baby Record",
+  "short_name": "Baby Record",
+  "description": "中英双语宝宝喂养、尿布、洗澡与成长记录",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f4ef",
+  "theme_color": "#f7f4ef",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
