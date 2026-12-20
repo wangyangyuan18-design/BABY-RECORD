@@ -72,18 +72,21 @@ fun summarizeDay(entries: List<Entry>, date: LocalDate): DailyStats {
     val diaper = dayEntries.filter { it.category == "DIAPER" }
     val bath = dayEntries.count { it.category == "BATH" }
 
-    fun amountFor(typePart: String? = null): Int =
-        feeding.filter {
-            it.unit == "mL" && (typePart == null || it.type.contains(typePart, ignoreCase = true))
-        }.sumOf { (it.amount.toDoubleOrNull() ?: 0.0).toInt() }
+    fun amountFor(matches: (Entry) -> Boolean = { true }): Int =
+        feeding.filter { it.unit == "mL" && matches(it) }
+            .sumOf { (it.amount.toDoubleOrNull() ?: 0.0).toInt() }
 
     return DailyStats(
         feedingCount = feeding.size,
         bottleMilkMl = amountFor(),
         diaperCount = diaper.size,
         bathCount = bath,
-        expressedMilkMl = amountFor("母乳") + amountFor("breast milk"),
-        formulaMilkMl = amountFor("配方奶") + amountFor("Formula"),
+        expressedMilkMl = amountFor {
+            it.type.contains("母乳") || it.type.contains("breast milk", ignoreCase = true)
+        },
+        formulaMilkMl = amountFor {
+            it.type.contains("配方奶") || it.type.contains("Formula", ignoreCase = true)
+        },
         peeCount = diaper.count { it.type.contains("尿") || it.type.contains("Pee", true) },
         poopCount = diaper.count { it.type.contains("便") || it.type.contains("Poop", true) },
         diaperChangeCount = diaper.count { it.type.contains("更换") || it.type.contains("change", true) }
@@ -614,25 +617,51 @@ fun FeedingPage(onAdd: (String, String, String, String) -> Unit, entries: List<E
     }
 }
 
+fun ageStageLabel(days: Long): String = when {
+    days < 7 -> "第 1 周 / Week 1"
+    days < 14 -> "第 2 周 / Week 2"
+    days < 21 -> "第 3 周 / Week 3"
+    days < 30 -> "第 4 周 / Week 4"
+    days < 60 -> "1–2 个月 / 1–2 months"
+    days < 90 -> "2–3 个月 / 2–3 months"
+    days < 120 -> "3–4 个月 / 3–4 months"
+    days < 150 -> "4–5 个月 / 4–5 months"
+    days < 180 -> "5–6 个月 / 5–6 months"
+    days < 365 -> "6–12 个月 / 6–12 months"
+    else -> "${days / 30} 个月以上 / ${days / 30}+ months"
+}
+
 fun feedingAdvice(days: Long): String = when {
     days < 7 ->
-        "出生第 1 周：配方奶瓶喂可先参考约 30–60 mL/次，通常每天约 8–12 次；宝宝有饥饿信号时及时回应。\n" +
-            "Week 1: For formula bottle-feeding, a starting reference is about 30–60 mL (1–2 oz) per feed, often 8–12 feeds a day. Respond to hunger cues."
+        "第 1 周：出生最初几天，配方奶瓶喂可先提供约 30–60 mL/次，通常每天 8–12 次；按饥饿信号调整。\n" +
+            "Week 1: In the first days, offer about 30–60 mL (1–2 oz) of formula per feed, often 8–12 feeds in 24 hours. Follow hunger cues."
+    days < 14 ->
+        "第 2 周：继续按需喂养；母乳宝宝可能每 2–4 小时进食，也可能出现短时间频繁吃奶。瓶喂量会逐步增加。\n" +
+            "Week 2: Continue responsive feeding. Breastfed babies may feed every 2–4 hours, with occasional cluster feeding. Bottle amounts gradually increase."
+    days < 21 ->
+        "第 3 周：继续观察饥饿和饱足信号；配方奶宝宝常逐渐形成约每 3–4 小时一次的节奏，但个体差异很大。\n" +
+            "Week 3: Watch hunger and fullness cues. Formula-fed babies often move toward feeds every 3–4 hours, but patterns vary."
     days < 30 ->
-        "出生第 1 个月：奶量逐步增加；到满月时，配方奶常见约 90–120 mL/次。\n" +
-            "Month 1: Bottle amounts gradually increase; by the end of the first month, formula feeds are often around 90–120 mL (3–4 oz)."
+        "第 4 周：奶量通常仍在逐步增加；到第 1 个月末，配方奶常见约 90–120 mL/次。不要强迫喝完。\n" +
+            "Week 4: Intake is still increasing. By the end of month 1, formula feeds are commonly around 90–120 mL (3–4 oz). Do not force a bottle."
     days < 60 ->
-        "约 1–2 个月：配方奶瓶喂可参考约 90–150 mL/次；具体按宝宝食欲和成长情况调整。\n" +
-            "Around 1–2 months: A formula bottle-feed reference is about 90–150 mL (3–5 oz) per feed. Adjust to your baby's appetite and growth."
+        "1–2 个月：配方奶每次摄入量通常比新生儿期增加；接近 2 个月时，有些宝宝每次约 150 mL。按宝宝体重和信号调整。\n" +
+            "1–2 months: Formula feeds usually increase from newborn amounts. Around 2 months, some babies take about 150 mL (5 oz) per feed. Adjust to your baby."
+    days < 90 ->
+        "2–3 个月：继续按需喂养；配方奶每次约 150 mL 可作为常见参考，但不应把它当作固定目标。\n" +
+            "2–3 months: Continue responsive feeding. About 150 mL (5 oz) may be a common formula-feed reference, not a required target."
     days < 120 ->
-        "约 2–4 个月：配方奶瓶喂常见约 120–180 mL/次；不要强迫宝宝喝完。\n" +
-            "Around 2–4 months: Formula bottle feeds are often about 120–180 mL (4–6 oz). Do not force your baby to finish the bottle."
+        "3–4 个月：随着胃容量和体重增长，瓶喂量可能逐渐增加；到约 4 个月时，常见参考约 180 mL/次。\n" +
+            "3–4 months: Bottle amounts may gradually increase with growth. Around 4 months, a common reference is about 180 mL (6 oz) per feed."
+    days < 150 ->
+        "4–5 个月：继续根据饥饿、饱足信号和成长情况调整，不必为了达到某个数字而喂完奶瓶。\n" +
+            "4–5 months: Adjust feeds to hunger/fullness cues and growth. Do not aim for a number or make your baby finish the bottle."
     days < 180 ->
-        "约 4–6 个月：配方奶瓶喂常见约 180–240 mL/次；接近 6 个月时可与儿科医生讨论辅食。\n" +
-            "Around 4–6 months: Formula bottle feeds may be about 180–240 mL (6–8 oz). Discuss starting solids with your pediatrician around 6 months."
+        "5–6 个月：接近 6 个月时，一些配方奶宝宝每次约 180–240 mL；是否开始辅食请结合发育准备情况咨询儿科医生。\n" +
+            "5–6 months: Near 6 months, some formula-fed babies take about 180–240 mL (6–8 oz) per feed. Discuss readiness for solids with your pediatrician."
     else ->
-        "约 6 个月及以上：根据发育准备情况逐步添加辅食，继续母乳或配方奶；奶量需结合辅食摄入、体重和医生建议调整。\n" +
-            "Around 6 months and older: Introduce complementary foods when developmentally ready and continue breast milk or formula. Adjust milk amounts for solids intake, growth and your pediatrician's advice."
+        "6 个月及以上：宝宝准备好后逐步添加辅食，继续母乳或配方奶；随着辅食增加，奶量和次数可能变化。\n" +
+            "6 months and older: Gradually introduce solids when developmentally ready and continue breast milk or formula. Milk amounts and frequency may change as solids increase."
 }
 
 @Composable
@@ -702,11 +731,5 @@ fun EntryList(entries: List<Entry>, modifier: Modifier = Modifier) {
     }
 }
 
-fun ageLabel(days: Long): String = when {
-    days < 30 -> "$days 天 / $days days"
-    else -> {
-        val months = days / 30
-        val remainingDays = days % 30
-        "$months 个月 $remainingDays 天 / about $months months $remainingDays days"
-    }
-}
+fun ageLabel(days: Long): String =
+    "$days 天 / $days days · ${ageStageLabel(days)}"
