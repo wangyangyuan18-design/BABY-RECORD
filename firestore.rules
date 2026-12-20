@@ -59,8 +59,14 @@ service cloud.firestore {
         allow create: if signedIn()
           && memberId == request.auth.uid
           && (
-            get(/databases/$(database)/documents/families/$(familyId)).data.createdBy == request.auth.uid
-            || inviteIsClaimedFor(request.resource.data.inviteCode, familyId)
+            (
+              get(/databases/$(database)/documents/families/$(familyId)).data.createdBy == request.auth.uid
+              && request.resource.data.role == 'admin'
+            )
+            || (
+              inviteIsClaimedFor(request.resource.data.inviteCode, familyId)
+              && request.resource.data.role == 'member'
+            )
           );
         allow update: if isMember(familyId)
           && memberId == request.auth.uid
