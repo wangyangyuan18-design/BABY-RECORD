@@ -920,6 +920,20 @@ async function createFamily() {
       joinedAt: firebase.serverTimestamp()
     });
     await firebase.setDoc(firebase.doc(firebase.db, "users", authUser.uid), { familyId: familyRef.id });
+
+    // Import any records entered on this device before the family space was created.
+    const localEntries = [...state.entries];
+    for (let offset = 0; offset < localEntries.length; offset += 450) {
+      const batch = firebase.writeBatch(firebase.db);
+      localEntries.slice(offset, offset + 450).forEach(entry => {
+        batch.set(firebase.doc(firebase.db, "families", familyRef.id, "entries", entry.id), {
+          ...entry,
+          createdBy: authUser.uid
+        });
+      });
+      await batch.commit();
+    }
+
     familyId = familyRef.id;
     localStorage.setItem("baby-record-family-id", familyId);
     subscribeToFamily();
