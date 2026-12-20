@@ -29,6 +29,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate web app JavaScript and manifest
+        run: |
+          node --check web/app.js
+          python -m json.tool web/manifest.webmanifest > /dev/null
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
